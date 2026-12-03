@@ -367,8 +367,14 @@ function main() {
   let built = 0;
   for (const f of files) {
     try {
-      const { data, body } = parseFront(fs.readFileSync(path.join(SRC, f), 'utf8'));
+      const brut = fs.readFileSync(path.join(SRC, f));
+      const { data, body } = parseFront(brut.toString('utf8'));
       if ((data.status || '').toLowerCase() === 'draft') { console.log('build-blog: skip draft', f); continue; }
+      // Empreinte git du fichier source — celle que GitHub rend a L'Atelier quand
+      // il publie. L'Atelier la cherche dans la page en ligne pour n'annoncer
+      // « en ligne » que lorsque SA version y est, pas l'ancienne (sinon une date
+      // changee semblait ne pas avoir fonctionne).
+      const version = crypto.createHash('sha1').update(`blob ${brut.length}\0`).update(brut).digest('hex');
       const slug = (data.slug || f.replace(/\.md$/i, '')).trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
       const title = data.titre || data.title || slug;
       const desc = data.description || '';
@@ -391,7 +397,8 @@ function main() {
       const categorie = (data.categorie || data.category || tags[0] || '').trim();
       const fil = [esc(auteur), date ? esc(frDate(date)) : '', categorie ? esc(categorie) : '']
         .filter(Boolean).join(' <i>›</i> ');
-      const content = `${STYLE_POST}
+      const content = `<!-- version-source: ${version} -->
+${STYLE_POST}
 <header class="msa-cover" style="background-image:url('${HERO_AMBIANCE.replace(/'/g, '%27')}')">
   <div class="in">
     <h1>${esc(title)}</h1>
