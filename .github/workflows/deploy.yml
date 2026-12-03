@@ -44,7 +44,7 @@ jobs:
     needs: check
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -79,5 +79,23 @@ jobs:
         with:
           path: .
 
+      # GitHub met parfois quelques secondes a « voir » l'archive qu'on vient
+      # d'envoyer : deploy-pages echouait alors (« No artifacts named
+      # github-pages were found », 2026-12-03, deux fois) alors que tout etait
+      # pret, et le site restait sur l'ancienne version. Relancer tout le
+      # travail ne marche pas (l'archive existe alors en double). D'ou : une
+      # courte pause, puis un second essai du SEUL deploiement s'il echoue.
+      - name: Let GitHub register the artifact
+        run: sleep 15
+
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before retrying the deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
