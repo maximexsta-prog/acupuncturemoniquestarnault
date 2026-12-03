@@ -88,6 +88,87 @@ const EN_FAQ = {
 const hreflang = (route) =>
   `<link rel="alternate" hreflang="fr" href="${SITE}${route}">\n<link rel="alternate" hreflang="en" href="${SITE}/en${route}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${route}">`;
 
+// ── 0. articles translated in L'Atelier: blog-content/en/<slug>.md ───────
+// L'Atelier saves an article's English version on its own. Its page is made
+// with the same dress as every English page: we take the French page, put the
+// ENGLISH title, summary, date, category and text in it, and the steps below
+// translate the header, menu, footer and sidebar as for any page. If an article
+// also has a hand-made translation (translate.js), the Atelier version wins.
+const BB = require('./build-blog.js');
+const crypto = require('crypto');
+const slugDe = (v) => String(v).trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+const EN_MD = {};
+
+function versionAnglaise(h, o) {
+  const SUF = ' - Acupuncture Monique St-Arnault';
+  const desc = String(o.en.description || '').trim();
+  const url = `${BB.SITE}/en/blog/${o.slug}/`;
+  const image = BB.relImg(o.fr.image);
+  const tags = String(o.en.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+  const map = mapFor(o.route);
+  const frCat = String(o.fr.categorie || o.fr.category || String(o.fr.tags || '').split(',')[0] || '').trim();
+  const categorie = tags[0] || map[norm(frCat)] || frCat;
+  const auteur = String(o.fr.auteur || o.fr.author || 'Monique St-Arnault').trim();
+  // head: title, summary (meta + og + twitter), structured data
+  const frDesc = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+  h = h.replace(/<title>[^<]*<\/title>/, `<title>${BB.esc(o.titre)}${SUF}</title>`);
+  if (frDesc) h = h.split(`content="${frDesc}"`).join(`content="${BB.attr(desc)}"`);
+  h = h.replace(/((?:property|name)="(?:og|twitter):title" content=")[^"]*(")/g, `$1${BB.attr(o.titre)}${SUF}$2`);
+  h = h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (m, json) => {
+    try {
+      const d = JSON.parse(json);
+      if (d['@type'] === 'BlogPosting') Object.assign(d, { headline: o.titre, description: desc, inLanguage: 'en-CA', url, mainEntityOfPage: { '@type': 'WebPage', '@id': url } });
+      else if (d['@type'] === 'BreadcrumbList') d.itemListElement = [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: BB.SITE + '/en/' },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: BB.SITE + '/en/blog/' },
+        { '@type': 'ListItem', position: 3, name: o.titre, item: url }];
+      else return m;
+      return `<script type="application/ld+json">${JSON.stringify(d)}</script>`;
+    } catch (e) { return m; }
+  });
+  // cover: title, subtitle (its own, else the hand-made translation, else none), « author › date › category »
+  h = h.replace(/(<header class="msa-cover"[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, `$1${BB.esc(o.titre)}$2`);
+  h = h.replace(/<p class="sub">([\s\S]*?)<\/p>/, (m, sub) => {
+    const s = String(o.en.sous_titre || o.en.subtitle || '').trim() || map[norm(decodeEnt(sub).trim())] || '';
+    return s ? `<p class="sub">${BB.esc(s)}</p>` : '';
+  });
+  const fil = [BB.esc(auteur), o.fr.date ? BB.esc(BB.enDate(o.fr.date)) : '', categorie ? BB.esc(categorie) : ''].filter(Boolean).join(' <i>›</i> ');
+  h = h.replace(/<p class="fil">[\s\S]*?<\/p>/, `<p class="fil">${fil}</p>`);
+  // the article itself: text, main photo after paragraph 1, keywords, share links
+  const debut = h.indexOf('<article>'), fin = h.indexOf('</article>', debut);
+  if (debut < 0 || fin < 0) throw new Error('page francaise sans <article>');
+  const corps = BB.insererImageArticle(BB.renderMarkdown(BB.sansDoublonPhotoPrincipale(o.body, image)), image, o.en.image_alt || o.titre)
+    + (tags.length ? `\n      <p class="tags">${tags.map((t) => '#' + BB.esc(t)).join('&nbsp; &nbsp;')}</p>` : '')
+    + '\n      ' + BB.rangeePartage(url, o.titre);
+  h = h.slice(0, debut + '<article>'.length) + '\n      ' + corps + '\n    ' + h.slice(fin);
+  // fingerprint of the English source: tells build-blog.js this page came from blog-content/en/
+  return h.replace(/(<!-- version-source: [0-9a-f]{40} -->)/, `$1<!-- version-source-en: ${o.version} -->`);
+}
+
+const DIR_EN = path.join('blog-content', 'en');
+if (fs.existsSync(DIR_EN)) {
+  const sources = {};
+  for (const f of fs.readdirSync('blog-content').filter((x) => x.endsWith('.md') && x.toLowerCase() !== 'readme.md')) {
+    try { const { data } = BB.parseFront(fs.readFileSync(path.join('blog-content', f), 'utf8')); sources[slugDe(data.slug || f.replace(/\.md$/i, ''))] = data; } catch (e) { /* unreadable */ }
+  }
+  for (const f of fs.readdirSync(DIR_EN).filter((x) => x.endsWith('.md'))) {
+    try {
+      const slug = slugDe(f.replace(/\.md$/i, ''));
+      const route = `/blog/${slug}/`;
+      const frFile = path.join('blog', slug, 'index.html');
+      const fr = sources[slug];
+      if (!fr || !fs.existsSync(frFile)) { console.log(`build-en: ${route} — English version kept aside (French article not online)`); continue; }
+      const brut = fs.readFileSync(path.join(DIR_EN, f));
+      const { data, body } = BB.parseFront(brut.toString('utf8'));
+      const titre = String(data.titre || data.title || '').trim();
+      if (!titre || !body.trim()) continue;
+      const version = crypto.createHash('sha1').update(`blob ${brut.length}\0`).update(brut).digest('hex');
+      EN_MD[route] = versionAnglaise(fs.readFileSync(frFile, 'utf8'), { slug, route, fr, en: data, body, titre, version });
+      PAGES[route] = frFile;
+    } catch (e) { console.warn('build-en: ' + f + ' skipped — ' + e.message); }
+  }
+}
+
 // ── 1. inject hreflang into the French pages ─────────────────────────────
 for (const [route, file] of Object.entries(PAGES)) {
   let html = fs.readFileSync(file, 'utf8');
@@ -99,7 +180,7 @@ for (const [route, file] of Object.entries(PAGES)) {
 // ── 2. build /en/ copies ─────────────────────────────────────────────────
 for (const [route, file] of Object.entries(PAGES)) {
   const map = mapFor(route);
-  let html = fs.readFileSync(file, 'utf8');
+  let html = EN_MD[route] || fs.readFileSync(file, 'utf8');
 
   // head: language + canonical/og point at the EN URL
   html = html.replace(/<html\s+lang="fr-CA"/i, '<html lang="en"');

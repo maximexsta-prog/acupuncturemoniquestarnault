@@ -13,6 +13,17 @@
   var IS_EN_PAGE = curPath().indexOf('/en/') === 0;
   if (IS_EN_PAGE) cur = 'en';
 
+  /* Any other page with an English version announces it in its <head>
+     (link hreflang="en", written by tools/build-blog.js) — e.g. an article
+     translated in L'Atelier: the EN button goes there too. */
+  function pageAnglaise(p) {
+    if (EN_PAGES.indexOf(p) !== -1) return '/en' + p;
+    var l = document.querySelector('link[rel="alternate"][hreflang="en"]');
+    var h = l && l.getAttribute('href');
+    if (!h) return '';
+    try { return new URL(h, window.location.href).pathname; } catch (e) { return ''; }
+  }
+
   /* ── Translations ──────────────────────────────────────────────────── */
   var T = {
     common: {
@@ -344,7 +355,7 @@
       if (lang === 'fr') location.href = p.replace(/^\/en\//, '/');
       return;
     }
-    if (lang === 'en' && EN_PAGES.indexOf(p) !== -1) { location.href = '/en' + p; return; }
+    if (lang === 'en' && pageAnglaise(p)) { location.href = pageAnglaise(p); return; }
     if (lang === 'fr') { location.reload(); return; }
     applyEN();
     updBtns(lang);
@@ -410,7 +421,7 @@
     if (IS_EN_PAGE) return; // page is already English; pill marked via cur
     if (cur === 'en') {
       var p = curPath();
-      if (EN_PAGES.indexOf(p) !== -1) { location.replace('/en' + p); return; }
+      if (pageAnglaise(p)) { location.replace(pageAnglaise(p)); return; }
       applyEN(); updBtns('en');
     }
   });

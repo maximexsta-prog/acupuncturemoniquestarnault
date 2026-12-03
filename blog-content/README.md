@@ -55,6 +55,15 @@ listes, citations et sous-titres fonctionnent.
 - `categorie` — le mot affiché à côté de la date, par exemple « Feng Shui »
   (optionnel ; sinon le premier mot-clé est utilisé).
 
+### La version anglaise d'un article
+L'Atelier enregistre la version anglaise à part : `blog-content/en/<slug>.md`
+(même adresse que l'article français ; en-tête `titre`, `description`, `tags`,
+et au besoin `sous_titre`, `image_alt`). Le site en fait la page
+`/en/blog/<slug>/` (tools/build-en.js) : même photo principale, même date ; la
+catégorie est le premier mot-clé anglais. Le bouton FR/EN du site y mène tout
+seul. Si l'article français est en brouillon, la version anglaise attend avec
+lui. Supprimer le fichier anglais retire la page anglaise.
+
 ### Plusieurs photos dans un article
 En plus de la photo `image`, d'autres photos (une 2e, une 3e…) se placent
 directement dans le texte, chacune seule sur sa ligne, entre deux paragraphes :

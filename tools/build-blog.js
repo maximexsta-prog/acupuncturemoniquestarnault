@@ -385,7 +385,10 @@ function main() {
       const auteur = (data.auteur || data.author || 'Monique St-Arnault').trim();
       const url = `${SITE}/blog/${slug}/`;
       const noindex = /^(1|true|yes|oui)$/i.test(data.noindex || '');
-      const enUrl = /^(1|true|yes|oui)$/i.test(data.en || '') ? `${SITE}/en/blog/${slug}/` : '';
+      // version anglaise : traduite a la main (« en: true », translate.js) ou
+      // ecrite dans L'Atelier (blog-content/en/<adresse>.md, page faite par build-en.js)
+      const aUnAnglais = /^(1|true|yes|oui)$/i.test(data.en || '') || fs.existsSync(path.join(SRC, 'en', slug + '.md'));
+      const enUrl = aUnAnglais ? `${SITE}/en/blog/${slug}/` : '';
       const tags = (data.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
       const ld = [
         { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description: desc, inLanguage: 'fr-CA', datePublished: date || undefined, dateModified: date || undefined, url, image: image || undefined, author: { '@type': 'Person', name: auteur }, publisher: orgLD, mainEntityOfPage: { '@type': 'WebPage', '@id': url } },
@@ -433,7 +436,7 @@ ${STYLE_POST}
   // d'un fichier Markdown (reconnue a son empreinte « version-source ») dont
   // l'article n'est plus publie ; il revient des qu'on le republie. Aucune autre
   // page n'est touchee, et si un seul fichier .md est illisible on ne retire rien.
-  const retires = [];
+  const retires = [], retiresEN = [];
   try {
     const vivants = new Set();
     let lectureSure = true;
@@ -454,6 +457,22 @@ ${STYLE_POST}
         if (fs.existsSync(path.join(en, 'index.html'))) fs.rmSync(en, { recursive: true, force: true });
         retires.push(d.name);
         console.log('build-blog: retire du site (brouillon ou supprime) — blog/' + d.name + '/');
+      }
+    }
+    // Une version anglaise ecrite dans L'Atelier puis supprimee : sa page part
+    // aussi. Seules les pages portant l'empreinte « version-source-en » (faites
+    // a partir de blog-content/en/) sont concernees ; si l'article a aussi une
+    // traduction faite a la main, build-en.js la refait juste apres.
+    const enBlog = path.join('en', 'blog');
+    if (fs.existsSync(enBlog)) {
+      for (const d of fs.readdirSync(enBlog, { withFileTypes: true })) {
+        if (!d.isDirectory() || fs.existsSync(path.join(SRC, 'en', d.name + '.md'))) continue;
+        let h = '';
+        try { h = fs.readFileSync(path.join(enBlog, d.name, 'index.html'), 'utf8'); } catch (e) { continue; }
+        if (!/<!-- version-source-en: [0-9a-f]{40} -->/.test(h)) continue;
+        fs.rmSync(path.join(enBlog, d.name), { recursive: true, force: true });
+        retiresEN.push(d.name);
+        console.log('build-blog: version anglaise retiree — en/blog/' + d.name + '/');
       }
     }
   } catch (e) { console.warn('build-blog: retrait des brouillons impossible — ' + e.message); }
@@ -497,20 +516,23 @@ ${STYLE_POST}
       const m = metas.find((x) => x.slug === p.slug) || {};
       // Sur la page anglaise, le titre et l'image viennent de la page ANGLAISE :
       // sinon on afficherait les titres francais a un lecteur anglophone.
-      let titre = p.title, img = p.image;
+      let titre = p.title, img = p.image, resume = m.desc || p.desc || '', catEN = '';
       if (lang === 'en') {
         try {
           const en = readMeta(fs.readFileSync(path.join('en', 'blog', p.slug, 'index.html'), 'utf8'));
           if (en.title) titre = en.title;
           if (en.image) img = en.image;
+          if (en.desc) resume = en.desc;
         } catch (e) { /* page anglaise illisible : on garde les valeurs francaises */ }
+        // traduit dans L'Atelier : la categorie est son premier mot-cle anglais
+        try { catEN = (parseFront(fs.readFileSync(path.join(SRC, 'en', p.slug + '.md'), 'utf8')).data.tags || '').split(',').map((t) => t.trim()).filter(Boolean)[0] || ''; } catch (e) { /* pas de version L'Atelier */ }
       }
-      const cat = lang === 'en' ? (CAT_EN[m.categorie] || '') : (m.categorie || '');
+      const cat = lang === 'en' ? (catEN || CAT_EN[m.categorie] || '') : (m.categorie || '');
       const fond = img ? ` style="background-image:url('${img.replace(/'/g, '%27')}')"` : '';
       const quand = lang === 'en' ? enDate(p.date) : frDate(p.date);
       // Les cartes n'affichent pas le resume : on le porte en attribut pour que
       // la recherche couvre aussi le contenu, pas seulement le titre.
-      const cherchable = [titre, cat, m.desc || p.desc || ''].join(' ');
+      const cherchable = [titre, cat, resume].join(' ');
       return `<a class="bl-card" href="${L.rac}/blog/${p.slug}/"${fond} data-rech="${attr(cherchable)}"><span class="in">`
         + (cat ? `<span class="cat">${esc(cat)}</span>` : '')
         + `<span class="ttl">${esc(titre)}</span>`
@@ -620,11 +642,10 @@ ${items}
     if (fs.existsSync('sitemap.xml')) {
       let sm = fs.readFileSync('sitemap.xml', 'utf8');
       let added = 0, removed = 0;
-      for (const s of retires) {
-        for (const loc of [`${SITE}/blog/${s}/`, `${SITE}/en/blog/${s}/`]) {
-          const motif = new RegExp(`[ \\t]*<url>\\s*<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>[\\s\\S]*?</url>\\n?`);
-          if (motif.test(sm)) { sm = sm.replace(motif, ''); removed++; }
-        }
+      const aRetirer = [...retires.flatMap((s) => [`${SITE}/blog/${s}/`, `${SITE}/en/blog/${s}/`]), ...retiresEN.map((s) => `${SITE}/en/blog/${s}/`)];
+      for (const loc of aRetirer) {
+        const motif = new RegExp(`[ \\t]*<url>\\s*<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>[\\s\\S]*?</url>\\n?`);
+        if (motif.test(sm)) { sm = sm.replace(motif, ''); removed++; }
       }
       for (const p of posts) {
         const locs = [`${SITE}/blog/${p.slug}/`];
@@ -693,5 +714,10 @@ ${items}
   console.log(`build-blog: done — ${built} post page(s) built, ${posts.length} listed.`);
 }
 
-try { main(); } catch (e) { console.warn('build-blog: skipped — ' + e.message); }
-process.exit(0);
+// Les outils de mise en page servent aussi a build-en.js (pages des articles
+// traduits dans L'Atelier). On ne construit le blogue que si CE fichier est lance.
+module.exports = { SITE, parseFront, renderMarkdown, insererImageArticle, sansDoublonPhotoPrincipale, rangeePartage, enDate, esc, attr, relImg };
+if (require.main === module) {
+  try { main(); } catch (e) { console.warn('build-blog: skipped — ' + e.message); }
+  process.exit(0);
+}

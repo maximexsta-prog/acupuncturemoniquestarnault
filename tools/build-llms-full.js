@@ -34,8 +34,14 @@ French version: https://acupuncturemoniquestarnault.com/ — English: https://ac
 
 `;
 
+// Articles translated in L'Atelier (blog-content/en/<slug>.md): their own
+// English text replaces the hand-made one for the same article.
+const path = require('path');
+const ATELIER_EN = fs.existsSync(path.join('blog-content', 'en'))
+  ? fs.readdirSync(path.join('blog-content', 'en')).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')) : [];
 for (const [route, title] of SECTIONS) {
   if (!fs.existsSync('.' + route + 'index.html')) continue; // article en brouillon : hors du site, donc hors de ce texte
+  if (ATELIER_EN.some((s) => route === `/blog/${s}/`)) continue; // written out below, from L'Atelier
   out += `## ${title}\n\nURL: https://acupuncturemoniquestarnault.com/en${route}\n\n`;
   const seen = new Set();
   for (const en of Object.values(T[route] || {})) {
@@ -44,6 +50,18 @@ for (const [route, title] of SECTIONS) {
     seen.add(v);
     out += v + '\n\n';
   }
+}
+
+for (const slug of ATELIER_EN) {
+  if (!fs.existsSync(path.join('en', 'blog', slug, 'index.html'))) continue; // French article not online
+  try {
+    const m = fs.readFileSync(path.join('blog-content', 'en', slug + '.md'), 'utf8').match(/^\uFEFF?---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+    if (!m) continue;
+    const titre = ((m[1].match(/^(?:titre|title)\s*:\s*(.*)$/m) || [])[1] || slug).trim();
+    const texte = m[2].split(/\n\s*\n/).map((b) => b.trim()).filter((b) => b && !/^!\[/.test(b))
+      .map((b) => b.replace(/^#{1,6}\s+/, '').replace(/[*_`>]/g, '').replace(/\s+/g, ' ')).filter((b) => b.length >= 25);
+    out += `## Article: ${titre}\n\nURL: https://acupuncturemoniquestarnault.com/en/blog/${slug}/\n\n` + texte.join('\n\n') + '\n\n';
+  } catch (e) { /* unreadable: left out */ }
 }
 fs.writeFileSync('llms-full.txt', out);
 console.log('wrote llms-full.txt (' + out.length + ' chars)');
