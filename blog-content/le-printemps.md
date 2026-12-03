@@ -37,6 +37,8 @@ L’organe relié à l’élément Bois est le foie. En médecine chinoise cet o
 
 Comme certaines de nos habitudes de vie malmènent énormément cet organe, la première règle à suivre au printemps est de faire une cure de désintoxication du foie. Un foie sain et équilibré est le précurseur d’une bonne vitalité et d’une excellente santé.
 
+![Le printemps, la saison du mouvement de l’élément Bois](https://acupuncturemoniquestarnault.com/images/blog/mx7445dm-5saisons-5espaces-medecinechinoise-resc-rescgard.jpg)
+
 ## L’ennemi juré ? Le stress !
 
 Le stress incessant causé par notre rythme de vie déséquilibré est un grand responsable du mauvais fonctionnement du foie. Il crée une surpression de l’énergie du foie ralentissant ainsi ses fonctions et favorisant des malaises de toutes sortes :
@@ -55,6 +57,8 @@ La meilleure façon de gérer le stress est de se mettre en mouvement, idéaleme
 ## Créer l’équilibre dans notre vie
 
 Voici quelques conseils pratiques à mettre en application pour vous aider à vivre un beau printemps, en harmonie avec le TAO, c’est-à-dire avec l’univers. Une cure d’acupuncture saisonnière est très bénéfique pour équilibrer l’énergie du foie tout en favorisant la circulation de l’énergie dans tout le corps.
+
+![Le printemps, la saison du mouvement de l’élément Bois](https://acupuncturemoniquestarnault.com/images/blog/mx744a8q-cherry-tree-800opt.jpg)
 
 Voici un exercice de Qi Gong facile à exécuter et qui vous aidera à vous calmer rapidement :
 
