@@ -35,7 +35,10 @@ listes, citations et sous-titres fonctionnent.
   sa date si on n'y touche pas.
 - `slug` — l'adresse de la page (`/blog/<slug>/`) ; sinon le nom du fichier est utilisé.
 - `tags` — séparés par des virgules (optionnel).
-- `status: draft` — l'article est ignoré (brouillon, non publié).
+- `status: draft` — brouillon : l'article n'est pas sur le site. S'il y était,
+  il en est retiré au déploiement suivant (sa page, sa version anglaise, la
+  liste, le flux RSS, le plan du site), et il revient dès qu'on enlève cette
+  ligne. C'est ce qu'écrit la case « Brouillon » de L'Atelier.
 - `noindex: true` — la page existe mais n'est pas indexée par Google (pour les essais).
 - `image` — l'image de l'article. Elle apparaît **dans le texte, après le premier
   paragraphe**, et sert aussi de vignette dans la liste du blogue et d'aperçu

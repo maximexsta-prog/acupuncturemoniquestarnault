@@ -4,7 +4,7 @@
 //   Output          : blog/<slug>/index.html   (one page per post — generated)
 //                     blog/index.html           (the blog listing — generated)
 //                     blog/feed.xml             (RSS — generated)
-//                     sitemap.xml               (post URLs appended, never removed)
+//                     sitemap.xml               (post URLs added; drafts/deleted posts removed)
 //
 // Each page clones the home page's head + header + footer chrome (same approach as
 // make-sport.js) so it looks native and reuses the site's known-good links. The
@@ -425,6 +425,39 @@ ${STYLE_POST}
     } catch (e) { console.warn('build-blog: SKIP ' + f + ' — ' + e.message); }
   }
 
+  // ── 1b) retirer du site les articles qui ne sont plus publies ───────────
+  // Un article mis en brouillon (« status: draft », la case Brouillon de
+  // L'Atelier) ou supprime n'est plus genere — mais sa page deja generee restait
+  // dans blog/ (et sa version anglaise dans en/blog/) : toujours en ligne, dans
+  // la liste, le flux RSS et le plan du site. On retire ici toute page issue
+  // d'un fichier Markdown (reconnue a son empreinte « version-source ») dont
+  // l'article n'est plus publie ; il revient des qu'on le republie. Aucune autre
+  // page n'est touchee, et si un seul fichier .md est illisible on ne retire rien.
+  const retires = [];
+  try {
+    const vivants = new Set();
+    let lectureSure = true;
+    for (const f of files) {
+      try {
+        const { data } = parseFront(fs.readFileSync(path.join(SRC, f), 'utf8'));
+        if ((data.status || '').toLowerCase() !== 'draft') vivants.add(enSlug(data.slug || f.replace(/\.md$/i, '')));
+      } catch (e) { lectureSure = false; }
+    }
+    if (lectureSure) {
+      for (const d of fs.readdirSync('blog', { withFileTypes: true })) {
+        if (!d.isDirectory() || vivants.has(d.name)) continue;
+        let h = '';
+        try { h = fs.readFileSync(path.join('blog', d.name, 'index.html'), 'utf8'); } catch (e) { continue; }
+        if (!/<!-- version-source: [0-9a-f]{40} -->/.test(h)) continue;   // pas une page d'article Markdown
+        fs.rmSync(path.join('blog', d.name), { recursive: true, force: true });
+        const en = path.join('en', 'blog', d.name);
+        if (fs.existsSync(path.join(en, 'index.html'))) fs.rmSync(en, { recursive: true, force: true });
+        retires.push(d.name);
+        console.log('build-blog: retire du site (brouillon ou supprime) — blog/' + d.name + '/');
+      }
+    }
+  } catch (e) { console.warn('build-blog: retrait des brouillons impossible — ' + e.message); }
+
   // ── 2) discover every post under blog/ (legacy + Markdown) ───────────────
   const posts = [];
   for (const d of fs.readdirSync('blog', { withFileTypes: true })) {
@@ -581,19 +614,29 @@ ${items}
     console.log('build-blog: wrote blog/feed.xml');
   } catch (e) { console.warn('build-blog: feed not written — ' + e.message); }
 
-  // ── 5) ensure each post is in sitemap.xml (append only, never remove) ────
+  // ── 5) sitemap.xml: each post in (FR, and EN once its page exists), and the
+  //       posts just taken off the site (1b) out — they come back when republished
   try {
     if (fs.existsSync('sitemap.xml')) {
       let sm = fs.readFileSync('sitemap.xml', 'utf8');
-      let added = 0;
-      for (const p of posts) {
-        const loc = `${SITE}/blog/${p.slug}/`;
-        if (sm.indexOf(`<loc>${loc}</loc>`) >= 0) continue;
-        const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${p.date || new Date().toISOString().slice(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-        sm = sm.replace('</urlset>', entry + '</urlset>');
-        added++;
+      let added = 0, removed = 0;
+      for (const s of retires) {
+        for (const loc of [`${SITE}/blog/${s}/`, `${SITE}/en/blog/${s}/`]) {
+          const motif = new RegExp(`[ \\t]*<url>\\s*<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>[\\s\\S]*?</url>\\n?`);
+          if (motif.test(sm)) { sm = sm.replace(motif, ''); removed++; }
+        }
       }
-      if (added) { fs.writeFileSync('sitemap.xml', sm); console.log(`build-blog: added ${added} post(s) to sitemap.xml`); }
+      for (const p of posts) {
+        const locs = [`${SITE}/blog/${p.slug}/`];
+        if (fs.existsSync(path.join('en', 'blog', p.slug, 'index.html'))) locs.push(`${SITE}/en/blog/${p.slug}/`);
+        for (const loc of locs) {
+          if (sm.indexOf(`<loc>${loc}</loc>`) >= 0) continue;
+          const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${p.date || new Date().toISOString().slice(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+          sm = sm.replace('</urlset>', entry + '</urlset>');
+          added++;
+        }
+      }
+      if (added || removed) { fs.writeFileSync('sitemap.xml', sm); console.log(`build-blog: sitemap.xml — ${added} added, ${removed} removed`); }
     }
   } catch (e) { console.warn('build-blog: sitemap not updated — ' + e.message); }
 

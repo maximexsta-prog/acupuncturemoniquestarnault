@@ -14,6 +14,12 @@ const PAGES = {
   '/blog/les-allergies-du-printemps/': 'blog/les-allergies-du-printemps/index.html',
   '/blog/le-tao/': 'blog/le-tao/index.html',
 };
+// Un article mis en brouillon (ou supprime) n'a plus de page francaise :
+// build-blog.js l'a retire avec sa version anglaise. On ne la refabrique pas
+// (et on ne plante pas, ce qui bloquerait tout le deploiement).
+for (const [route, file] of Object.entries(PAGES)) {
+  if (!fs.existsSync(file)) { delete PAGES[route]; console.log(`build-en: skip ${route} (page francaise absente : brouillon ?)`); }
+}
 
 // ── extract T from translate.js ──────────────────────────────────────────
 const src = fs.readFileSync('translate.js', 'utf8');

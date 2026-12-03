@@ -35,6 +35,7 @@ French version: https://acupuncturemoniquestarnault.com/ — English: https://ac
 `;
 
 for (const [route, title] of SECTIONS) {
+  if (!fs.existsSync('.' + route + 'index.html')) continue; // article en brouillon : hors du site, donc hors de ce texte
   out += `## ${title}\n\nURL: https://acupuncturemoniquestarnault.com/en${route}\n\n`;
   const seen = new Set();
   for (const en of Object.values(T[route] || {})) {
