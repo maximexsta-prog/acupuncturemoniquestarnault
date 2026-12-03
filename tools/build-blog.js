@@ -19,6 +19,7 @@
 // Run locally:  node tools/build-blog.js
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const SITE = 'https://acupuncturemoniquestarnault.com';
 const HOME_TITLE = 'Acupunctrice d’expérience à Montréal — Rosemont | Depuis 1990';
@@ -54,6 +55,29 @@ function insererImageArticle(html, src, alt) {
   if (fin < 0) return figure + html;           // article sans paragraphe : image en tete
   const coupe = fin + '</p>'.length;
   return html.slice(0, coupe) + figure + html.slice(coupe);
+}
+// La photo principale ne s'affiche qu'UNE fois. Le generateur la place deja
+// apres le premier paragraphe (ci-dessus) ; si le texte la contient AUSSI — meme
+// adresse, ou le meme fichier televerse deux fois sous deux noms — ces copies
+// sont retirees du texte. Sans ca, l'article d'hiver (dec. 2026) montrait la
+// meme photo trois fois. Seules les images seules sur leur ligne (la facon dont
+// L'Atelier les insere) sont concernees ; le fichier .md n'est pas modifie.
+function empreinteImage(src) {
+  const rel = relImg(src).split(/[?#]/)[0];
+  if (!rel.startsWith('/') || rel.startsWith('//')) return '';
+  try { return crypto.createHash('sha1').update(fs.readFileSync('.' + decodeURI(rel))).digest('hex'); }
+  catch (e) { return ''; }
+}
+function sansDoublonPhotoPrincipale(md, image) {
+  if (!image) return md;
+  const cible = relImg(image).split(/[?#]/)[0];
+  const empreinte = empreinteImage(image);
+  return String(md).replace(/^[ \t]*!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)[ \t]*$/gm, (ligne, src) => {
+    const ici = relImg(src).split(/[?#]/)[0];
+    if (ici !== cible && !(empreinte && empreinteImage(src) === empreinte)) return ligne;
+    console.log('build-blog: photo principale en double retiree du texte — ' + ici);
+    return '';
+  });
 }
 // Partage social par LIENS SIMPLES, pas par widgets officiels : les boutons
 // Facebook & co chargent des scripts de pistage tiers qui ralentissent la page,
@@ -141,6 +165,9 @@ function readMeta(html) {
   };
 }
 
+// Photos d'un article (la principale + celles du texte, 2e, 3e…) : max-height
+// 80vh garde une photo prise en hauteur (telephone) dans l'ecran, proportions
+// intactes ; une photo en largeur n'est pas touchee.
 const STYLE_POST = `<style>
 .elementor-718 .header.e-con{background-color:var(--e-global-color-primary);margin:0!important}
 .elementor-718 .elementor-element-4fdf38d{display:none!important}
@@ -155,7 +182,7 @@ const STYLE_POST = `<style>
 .msa-article h3{font-family:var( --e-global-typography-primary-font-family ),"Federo",serif;font-weight:400;color:var(--e-global-color-primary);font-size:1.34em;margin:32px 0 10px}
 .msa-article p{margin:0 0 20px}
 .msa-article a{color:var(--e-global-color-primary)!important;text-decoration:underline!important;text-decoration-color:var(--e-global-color-secondary)!important;text-underline-offset:3px;text-transform:none!important;letter-spacing:normal!important}
-.msa-article img{max-width:100%;height:auto;border-radius:14px;display:block;margin:32px auto;box-shadow:0 14px 32px rgba(24,42,35,.12)}
+.msa-article img{max-width:100%;max-height:80vh;width:auto;height:auto;border-radius:14px;display:block;margin:32px auto;box-shadow:0 14px 32px rgba(24,42,35,.12)}
 .msa-article figure.post-image{margin:36px 0}
 .msa-article figure.post-image img{margin:0 auto}
 .msa-article figure.post-image figcaption{margin-top:10px;text-align:center;font-size:.86em;font-style:italic;color:#a9b2a8}
@@ -376,7 +403,7 @@ function main() {
   <main id="content" class="msa-article">
     <a class="backlink" href="/blog/">← Tous les articles</a>
     <article>
-      ${insererImageArticle(renderMarkdown(body), image, data.image_alt || data.alt || title)}
+      ${insererImageArticle(renderMarkdown(sansDoublonPhotoPrincipale(body, image)), image, data.image_alt || data.alt || title)}
       ${tags.length ? `<p class="tags">${tags.map((t) => '#' + esc(t)).join('&nbsp; &nbsp;')}</p>` : ''}
       ${rangeePartage(url, title)}
     </article>

@@ -29,7 +29,10 @@ listes, citations et sous-titres fonctionnent.
 ### Les champs de l'en-tête
 - `titre` — le titre de l'article (sert aussi de `<h1>` et de balise title).
 - `description` — le résumé pour Google et les réseaux sociaux.
-- `date` — `AAAA-MM-JJ` ; affichée en français (« 15 avril 2026 »).
+- `date` — `AAAA-MM-JJ` ; affichée en français (« 15 avril 2026 »). Les articles
+  sont classés par date (les deux plus récents vont sur la page d'accueil). Dans
+  L'Atelier, la case « Date de l'article » la change ; un article republié garde
+  sa date si on n'y touche pas.
 - `slug` — l'adresse de la page (`/blog/<slug>/`) ; sinon le nom du fichier est utilisé.
 - `tags` — séparés par des virgules (optionnel).
 - `status: draft` — l'article est ignoré (brouillon, non publié).
@@ -38,6 +41,8 @@ listes, citations et sous-titres fonctionnent.
   paragraphe**, et sert aussi de vignette dans la liste du blogue et d'aperçu
   lors d'un partage sur les réseaux sociaux. La grande bannière en haut de page
   est la même pour tous les articles : vous n'avez pas à vous en occuper.
+  Inutile de la remettre dans le texte : une copie (même adresse, ou même fichier
+  envoyé deux fois) y est retirée à la génération, pour ne jamais l'afficher en double.
 - `image_alt` — la description de l'image pour les personnes non voyantes et
   pour Google (optionnel ; sinon le titre de l'article est utilisé).
 - `auteur` — **Monique St-Arnault par défaut**, rien à écrire. À remplir
@@ -46,6 +51,27 @@ listes, citations et sous-titres fonctionnent.
   (optionnel).
 - `categorie` — le mot affiché à côté de la date, par exemple « Feng Shui »
   (optionnel ; sinon le premier mot-clé est utilisé).
+
+### Plusieurs photos dans un article
+En plus de la photo `image`, d'autres photos (une 2e, une 3e…) se placent
+directement dans le texte, chacune seule sur sa ligne, entre deux paragraphes :
+
+```markdown
+Un paragraphe.
+
+![Description de la photo](/images/blog/ma-photo.jpg)
+
+Le paragraphe suivant.
+```
+
+Elles s'affichent à cet endroit précis. Une photo prise en hauteur (téléphone)
+est limitée à la hauteur de l'écran. Dans L'Atelier : bouton « Ajouter une photo
+dans le texte », puis ▲ ▼ ✕ sous la photo, dans l'aperçu, pour la déplacer.
+
+L'Atelier ne réécrit que `titre`, `description`, `date`, `slug`, `image` et `tags` :
+les autres champs ajoutés à la main (`en`, `categorie`, `sous_titre`, `auteur`…)
+sont conservés quand un article est republié (`image_alt` seulement si la photo
+principale n'a pas changé).
 
 ## Publier
 Ajoutez/modifiez un `.md` ici → `git commit` + `git push` → l'article paraît en

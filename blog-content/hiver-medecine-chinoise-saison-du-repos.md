@@ -1,7 +1,7 @@
 ---
 titre: L'hiver en médecine chinoise : l'art de se reposer comme la nature
 description: L'hiver invite au repos et à la conservation de l'énergie. Découvrez la saison de l'Eau, les Reins et des gestes simples pour traverser la froidure en douceur.
-date: 2026-12-03
+date: 2026-12-02
 slug: hiver-medecine-chinoise-saison-du-repos
 image: https://acupuncturemoniquestarnault.com/images/blog/mx6wfmaz-il-1588xn-1419932043-g14p.jpg
 tags: hiver, médecine chinoise, énergie des reins
@@ -53,7 +53,3 @@ L'hiver n'est pas une saison vide. C'est une saison qui prépare. Sous la terre 
 Accordez-vous ce temps de retrait. Dormez, rêvez, laissez le silence vous habiter. Votre énergie du printemps dépend de la tendresse avec laquelle vous traversez l'hiver.
 
 Prenez soin de vous, tout doucement. La nature, elle, sait attendre.
-
-![il_1588xN.1419932043_g14p](https://acupuncturemoniquestarnault.com/images/blog/mx6wcrep-il-1588xn-1419932043-g14p.jpg)
-
-![il_1588xN.1419932043_g14p](https://acupuncturemoniquestarnault.com/images/blog/mx6wfmaz-il-1588xn-1419932043-g14p.jpg)
