@@ -4,7 +4,7 @@ description: Monique Starnault, acupunctrice à Montréal depuis 1990, explique 
 date: 2026-06-26
 slug: meridiens-rivieres-invisibles
 image: /images/blog/meridiens.webp
-tags: méridiens, médecine traditionnelle chinoise, énergie vitale
+tags: Méridiens, médecine traditionnelle chinoise, énergie vitale
 ---
 Quand j'ai commencé à pratiquer l'acupuncture, en 1990, on me posait souvent la même question, avec un mélange de curiosité et de méfiance : « Mais qu'est-ce que c'est, au juste, ces fameux méridiens ? »
 
@@ -27,6 +27,8 @@ Je ne prétends pas voir les méridiens. Mais avec les années, on apprend à le
 ## Une géographie reliée aux saisons
 
 Ce qui me touche, dans cette vision, c'est qu'elle ne sépare jamais l'être humain de la nature. Chaque méridien est associé à un organe, à un élément, à une saison.
+
+![Les méridiens : un voyage au cœur d’une carte ancienne](https://acupuncturemoniquestarnault.com/images/blog/mx73zib2-meridiens.jpg)
 
 Le printemps réveille le Foie et la Vésicule biliaire. L'été appartient au Cœur. L'automne nous ramène vers les Poumons. L'hiver invite les Reins au repos. Nos rivières intérieures changent de rythme au fil de l'année, comme celles du dehors.
 
