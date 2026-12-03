@@ -87,7 +87,9 @@
 /* L'adresse de l'atelier n'est PAS ecrite dans cette page : elle est chiffree
    (AES-GCM, cle derivee du mot de passe par PBKDF2). Sans le bon mot de passe,
    le code source ne revele donc ni le mot de passe, ni la destination.
-   Regenerer apres un changement de mot de passe : tools/genadmin.py */
+   Regenerer apres un changement de mot de passe : tools/genadmin.py
+   L'Atelier verifie son propre mot de passe avec CE coffre (il lit cette page
+   sur GitHub) : changer le mot de passe ici le change aussi la-bas. */
 (function () {
   var COFFRE = {
     salt: 'OR5r4XDLO/eJ5Yf+inGFiA==',
@@ -136,7 +138,19 @@
         var url = new TextDecoder().decode(clair);
         if (!/^https:\/\//.test(url)) throw new Error('destination invalide');
         dire('Ouverture de l’atelier…', 'ok');
-        location.href = url;
+        /* L'atelier demande ce MEME mot de passe : on le lui remet directement,
+           par un formulaire envoye en HTTPS (jamais dans l'adresse), pour qu'il
+           ouvre sa session sans le redemander. */
+        var cible = new URL(url), envoi = document.createElement('form');
+        envoi.method = 'POST';
+        envoi.action = cible.origin + '/api/connexion';
+        [['motdepasse', mdp], ['suite', cible.pathname + cible.search]].forEach(function (c) {
+          var cache = document.createElement('input');
+          cache.type = 'hidden'; cache.name = c[0]; cache.value = c[1];
+          envoi.appendChild(cache);
+        });
+        document.body.appendChild(envoi);
+        envoi.submit();
       })
       .catch(function () {
         /* AES-GCM echoue a dechiffrer si le mot de passe est faux : pas besoin

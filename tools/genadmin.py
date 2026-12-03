@@ -11,6 +11,10 @@ les trois valeurs a recopier dans l'objet COFFRE de cette page.
 Puis recopier salt, iv et ct dans admin/index.html.
 Le mot de passe lui-meme n'est stocke nulle part : s'il est perdu, il faut
 relancer ce script pour en definir un nouveau.
+
+Ce mot de passe ouvre AUSSI L'Atelier (monique-atelier) : il verifie les mots
+de passe en essayant d'ouvrir ce meme coffre, lu dans admin/index.html sur
+GitHub (garde 10 minutes). Rien d'autre a changer de son cote.
 """
 
 import sys
