@@ -1,10 +1,10 @@
 ---
 titre: L'hiver en médecine chinoise : l'art de se reposer comme la nature
-description: L'hiver invite au repos et à la conservation de l'énergie. Découvrez la saison de l'Eau, les Reins et des gestes simples pour traverser la froidure en douceur.
+description: L'hiver en médecine chinoise invite au repos. Découvrez l'élément Eau, l'énergie des Reins et des gestes doux pour préserver votre vitalité.
 date: 2026-12-02
 slug: hiver-medecine-chinoise-saison-du-repos
 image: https://acupuncturemoniquestarnault.com/images/blog/mx6wfmaz-il-1588xn-1419932043-g14p.jpg
-tags: Saisons, hiver, médecine chinoise, énergie des reins
+tags: Saisons, hiver médecine chinoise,élément eau,énergie des reins,cinq éléments,repos saisonnier,acupuncture Montréal,saison hiver santé
 ---
 Quand la lumière décline et que le froid s'installe, quelque chose en nous ralentit. Vous l'avez peut-être remarqué : l'envie de dormir plus tôt, de rester au chaud, de parler moins. Ce n'est pas de la paresse. C'est l'hiver qui parle en vous.
 
