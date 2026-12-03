@@ -1,10 +1,10 @@
 ---
 titre: Le printemps, la saison du mouvement de l’élément Bois
 description: Le printemps selon la médecine chinoise : saison du Bois et du mouvement. Découvrez comment l'acupuncture aide à retrouver l'équilibre au printemps.
-date: 2026-04-19
+date: 2026-06-05
 slug: le-printemps
-tags: 5 éléments, Médecine chinoise, Printemps
 image: /wp-content/uploads/2026/04/flowers-276014_1920-1.jpg
+tags: 5 éléments, Médecine chinoise, Printemps
 en: true
 ---
 Après un hiver qui n’en finit plus, le printemps est la saison la plus attendue de toutes. La première vraie journée de printemps nous apparaît comme un cadeau du ciel, presque un miracle!
