@@ -4,7 +4,7 @@ description: L'hiver invite au repos et à la conservation de l'énergie. Décou
 date: 2026-12-02
 slug: hiver-medecine-chinoise-saison-du-repos
 image: https://acupuncturemoniquestarnault.com/images/blog/mx6wfmaz-il-1588xn-1419932043-g14p.jpg
-tags: hiver, médecine chinoise, énergie des reins
+tags: Saisons, hiver, médecine chinoise, énergie des reins
 ---
 Quand la lumière décline et que le froid s'installe, quelque chose en nous ralentit. Vous l'avez peut-être remarqué : l'envie de dormir plus tôt, de rester au chaud, de parler moins. Ce n'est pas de la paresse. C'est l'hiver qui parle en vous.
 
