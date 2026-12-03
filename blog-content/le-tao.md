@@ -1,12 +1,12 @@
 ---
 titre: Le Tao
 description: Le Tao, voie des mystères de la vie. Monique St-Arnault explore les fondements philosophiques de la médecine traditionnelle chinoise.
-date: 2026-04-19
+date: 2026-05-14
 slug: le-tao
+image: /images/blog/cinq-elements.webp
+tags: Tao, Médecine chinoise, Qi
 sous_titre: la voie où s’achemine les mystères de la vie
 categorie: Feng Shui
-tags: Tao, Médecine chinoise, Qi
-image: /images/blog/cinq-elements.webp
 image_alt: Diagramme des cinq éléments — Bois, Feu, Terre, Métal et Eau — reliés par le cycle d’engendrement et le cycle de contrôle
 en: true
 ---
