@@ -26,6 +26,8 @@ L'hiver est la saison idéale pour préserver cette énergie, plutôt que de la 
 
 Quand on vit l'hiver à contre-courant, en continuant de courir comme en plein été, on puise dans ces réserves. Et au printemps, on se sent vidé, sans comprendre pourquoi.
 
+![L'hiver en médecine chinoise : l'art de se reposer comme la nature](https://acupuncturemoniquestarnault.com/images/blog/mx724181-snow-day-article.jpg)
+
 ## L'émotion de la saison
 
 À chaque élément correspond aussi une émotion. Pour l'Eau, c'est la peur. Non pas la peur qu'il faut chasser, mais celle qui nous enseigne la prudence et le respect de nos limites.
