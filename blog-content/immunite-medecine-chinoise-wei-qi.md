@@ -1,7 +1,7 @@
 ---
 titre: Renforcer son immunité selon la médecine chinoise : le Wei Qi
 description: Découvrez le Wei Qi, l'énergie de défense en médecine chinoise, et des gestes simples pour soutenir votre immunité au fil des saisons.
-date: 2026-09-21
+date: 2026-09-01
 slug: immunite-medecine-chinoise-wei-qi
 image: /images/blog/immunite-wei-qi.webp
 tags: médecine chinoise,Wei Qi,système immunitaire,énergie défensive,cinq éléments,acupuncture,saisons,immunité naturelle
